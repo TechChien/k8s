@@ -72,7 +72,9 @@ multipass list                    # 看 lab 的 IPv4
 
 kubeadm 會把 control plane 的 IP 寫進 apiserver 憑證（SAN）、kubeconfig、etcd 設定；每個 node 也以 IP 註冊。**VM 重開機換了 IP，叢集就會壞**，而且是很難排除的那種壞法。
 
-可能的做法（都還沒查證，Day 5 要找官方來源並實測）：
+> ✅ **已解決（2026-12-28 實測）**：保留 DHCP，再用 netplan 多加一個固定 IP。關掉 DHCP 會讓 Multipass 找不到 VM。做法、比較與來源見 [[2026-12-28-day5-multipass-cloud-init]]。
+
+當時列的做法（留作對照）：
 1. 在 VM 裡用 **netplan 設定靜態 IP**，選 `10.97.0.0/24` 中 DHCP 不會發的位址（要先查 DHCP 範圍）
 2. 讓 kubeadm 用**名稱**而不是 IP：`--control-plane-endpoint` 加上每台 VM 的 `/etc/hosts`，IP 變了只要改 hosts（但憑證 SAN 和 node IP 的問題還在）
 3. 查 Multipass HCS 有沒有提供固定 IP 或保留 DHCP 租約的設定

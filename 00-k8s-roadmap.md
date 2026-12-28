@@ -6,7 +6,7 @@ Status: active
 
 > 每次學習後更新此區塊，作為進度的唯一權威來源（換 agent session 時，先讀這裡再繼續）。
 
-- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。**下一步：Day 5 — Multipass 環境（固定 IP、cloud-init）**，教材尚未製作。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
+- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。**進行中：Day 5 — 固定 IP 與 cloud-init**，教材已備妥：[[2026-12-28-day5-multipass-cloud-init]]，待完成 4 個實驗（產出 `cluster/mk-nodes.sh` 與 `cp1`、`w1`、`w2`）與 7 題驗收題，再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
 - **Phase 0 調整**：網路基礎比預期好，Phase 0 從 2 週縮短為約 6 天（Day 2 Container → Day 3 Linux+Bash → Day 4 NAT/DNS → Day 5 Multipass 環境 → Day 6 Dockerfile+複測），詳見 [[2026-12-21-day1-phase0-correction#結論：Phase 0 調整]]
 - **已完成 Phase**：（無）
 - **弱點清單**：
@@ -23,7 +23,7 @@ Status: active
   - Multi-stage Dockerfile 漏掉最關鍵的 `COPY --from`；「為什麼要用」只答到做法，沒答到目的
   - 不會：cloud-init
 - **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）
-- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；⚠️ VM 重開機會換 IP，Day 5 處理）
+- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（Day 5 教材）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
 - **最後更新**：2026-12-28
 
 ---
@@ -108,7 +108,7 @@ Status: active
 
 > 2026-12-21 改用 HCS driver 並實測後，**下面兩個問題都不存在了**：每台 VM 只有一張網卡（`10.97.0.0/24`），VM 之間、Windows 和 VM 之間都能直接互通。
 >
-> **取而代之的新問題：VM 重開機後 IP 會變**，kubeadm 叢集會因此壞掉。Phase 1 前要解決，詳見 [[2026-12-21-multipass-hcs-driver#⚠️ 新風險：VM 的 IP 不固定（Phase 1 前一定要解決）]]。
+> **取而代之的新問題：VM 重開機後 IP 會變**，kubeadm 叢集會因此壞掉。解法是保留 DHCP、多加一個固定 IP，詳見 [[2026-12-28-day5-multipass-cloud-init]]。Phase 1 要用 `--apiserver-advertise-address` 和 `--node-ip` 指定固定 IP。
 1. **VM 之間預設不通**：VirtualBox driver 下，每台 VM 預設只有 NAT 網卡（每台都是 `10.0.2.15`），彼此連不到 → 需要加第二張網卡（`multipass networks` 列出可用的 adapter，`multipass launch --network <name>` 加上 bridged 網卡；或用 VirtualBox host-only 網卡）。
 2. **kubeadm 會選錯 IP**：VM 有兩張網卡時，kubeadm/kubelet 預設會選到 NAT 那張（`10.0.2.15`），導致每個 node 的 IP 都一樣 → 必須明確指定：
    - `kubeadm init --apiserver-advertise-address=<第二張網卡 IP>`

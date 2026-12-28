@@ -143,7 +143,7 @@ multipass list
 **先檢查，再執行**：
 ```bash
 bash -n mk-nodes.sh && echo "syntax ok"     # 只檢查語法，不執行
-time bash mk-nodes.sh                       # 每台要等一到數分鐘；期間其他 multipass 指令可能沒回應
+time bash mk-nodes.sh                       # 實測每台約 2.5 分鐘；期間其他 multipass 指令可能沒回應
 ```
 
 > [!warning] 如果 `launch` 逾時
@@ -176,6 +176,8 @@ for n in cp1 w1 w2; do
 done
 multipass exec cp1 -- ping -c1 w1
 ```
+> 刪掉 VM 再用同一個 IP 重建後，Windows 可能暫時 ping 不到它：Windows 還記著舊 VM 的 MAC。稍等再試，或先從另一台 VM ping。
+
 **預測**：
 1. `ip_forward` 這次是 PASS 還是 FAIL？為什麼？ ＿＿
 
@@ -190,6 +192,7 @@ multipass exec cp1 -- ping -c1 w1
 ```bash
 multipass list                                             # 記下 w1 的兩個 IP
 multipass restart w1
+sleep 60                                                   # 等它開完機
 multipass list
 multipass exec w1 -- ip -br -4 addr show eth0
 multipass exec w1 -- tail -3 /etc/hosts
@@ -202,11 +205,12 @@ multipass exec w1 -- sudo cat /root/runcmd.log
 3. `runcmd` 沒有再跑，固定 IP 為什麼還在？ ＿＿
 
 > [!success]- 實測結果
-> 1. DHCP 的會變（例如 `.216` → `.100`），`.21` 不變
+> 1. DHCP 的會變（實測 `.28` → `.163`），`.21` 不變
 > 2. **1 行**：`runcmd` 每台 VM 只執行一次
 > 3. 開機時 netplan 讀了 `60-static.yaml`。`ip addr add` 只負責第一次開機
 >
-> `multipass list` 剛重開時可能只列出 DHCP 的 IP，要以 VM 裡的 `ip addr` 為準。
+> - `multipass list` **不一定會列出固定 IP**，要以 VM 裡的 `ip addr` 為準。
+> - 剛重開時，`exec` 會出現 `IP not available`。實測約 45 秒後恢復，稍等再試；一直沒恢復，才是觀念 1 的問題。
 
 再看一件和 Phase 1 有關的事：
 ```bash
