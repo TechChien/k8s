@@ -261,15 +261,15 @@ multipass stop cp1 w1 w2
    (b) 應該怎麼設定？需要dhcp4:true 配一個靜態ip
 
 3. 你在 cloud-init 只寫了 `runcmd: [swapoff -a, sysctl -w net.ipv4.ip_forward=1]`。
-   (a) 第一次開機後，兩項設定有沒有生效？
-   (b) 假設 image 的 `/etc/fstab` 裡有 swap，重開機後這兩項各會怎樣？為什麼？
-   (c) 各要補什麼，重開機後才會保持正確？
+   (a) 第一次開機後，兩項設定有沒有生效？有
+   (b) 假設 image 的 `/etc/fstab` 裡有 swap，重開機後這兩項各會怎樣？為什麼？掛載swap，ip_forward=0, 因為沒有寫入/etc/systcl.conf
+   (c) 各要補什麼，重開機後才會保持正確？移除/etc/fstab swap那一行，寫入 /etc/sysctl.conf
 
-4. 你想在所有 node 的 `/etc/hosts` 加一筆 `10.97.0.50 registry`。
+5. 你想在所有 node 的 `/etc/hosts` 加一筆 `10.97.0.50 registry`。
    (a) 為什麼不直接改 `/etc/hosts`？
-   (b) 寫出 `write_files` 的片段。漏掉哪個欄位會造成嚴重問題？
+   (b) 寫出 `write_files` 的片段。漏掉哪個欄位會造成嚴重問題？append: true ，會直接複寫原本的設定
 
-5. 找出錯誤並改正：
+6. 找出錯誤並改正：
    ```yaml
    # cloud-config
    packages: <-- unexpected attribute
@@ -278,7 +278,7 @@ multipass stop cp1 w1 w2
      - 'echo note: done > /root/done' <--- wrap with single quote
    ```
 
-6. node 有 `10.97.0.98`（DHCP）和 `10.97.0.11`（固定）兩個 IP。
+7. node 有 `10.97.0.98`（DHCP）和 `10.97.0.11`（固定）兩個 IP。
    (a) 不指定時，kubeadm 和 kubelet 怎麼選 IP？有什麼風險？選擇 DHCP 連線不到control panel
    (b) 各用哪個參數指定？
 
