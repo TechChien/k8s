@@ -180,7 +180,7 @@ multipass exec cp1 -- ping -c1 w1
 > 刪掉 VM 再用同一個 IP 重建後，Windows 可能暫時 ping 不到它：Windows 還記著舊 VM 的 MAC。稍等再試，或先從另一台 VM ping。
 
 **預測**：
-1. `ip_forward` 這次是 PASS 還是 FAIL？為什麼？ ＿＿
+1. `ip_forward` 這次是 PASS 還是 FAIL？為什麼？ PASS, cloud-init 已經將 ip_forward 設定為 1。
 
 > [!success]- 實測結果
 > 全部 PASS，`failed: 0`。`ip_forward` 由 `/etc/sysctl.d/k8s.conf` 加上 `sysctl --system` 打開了。`ping w1` 會通，因為 `/etc/hosts` 有名稱。
