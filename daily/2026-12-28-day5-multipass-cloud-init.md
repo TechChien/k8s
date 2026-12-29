@@ -144,7 +144,7 @@ multipass list
 **先檢查，再執行**：
 ```bash
 bash -n mk-nodes.sh && echo "syntax ok"     # 只檢查語法，不執行
-time bash mk-nodes.sh                       # 實測每台約 2.5 分鐘；期間其他 multipass 指令可能沒回應
+time bash mk-nodes.sh     吃                  # 實測每台約 2.5 分鐘；期間其他 multipass 指令可能沒回應
 ```
 
 > [!warning] 如果 `launch` 逾時
