@@ -56,17 +56,18 @@ VM **第一次開機**時，照一份 YAML 自動設定好機器。今天用到�
 開一台 VM 要好幾分鐘，YAML 寫錯就白等了，所以先驗證。這份檔案有 **3 個錯**：
 ```bash
 cat > broken.yaml <<'EOT'
+#cloud-config 
 package_update: true
-package:
+packages:
   - curl
 runcmd:
-  - echo status: ready
+  - "echo status: ready"
 EOT
 multipass transfer broken.yaml lab:/home/ubuntu/
 multipass exec lab -- sudo cloud-init schema -c /home/ubuntu/broken.yaml
 ```
 **預測**（先用眼睛找）：
-1. 三個錯分別是什麼？ 第一行期待 #cloud-config , package is unexpected , echo command syntax error
+1. 三個錯分別是什麼？ 第一行期待 #cloud-config , package is unexpected attribute, runcmd expects string of array.
 
 修改 `broken.yaml`，重新 `transfer` 和驗證，直到出現 `Valid schema`。
 
