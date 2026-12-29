@@ -280,11 +280,11 @@ multipass stop cp1 w1 w2
 
 7. node 有 `10.97.0.98`（DHCP）和 `10.97.0.11`（固定）兩個 IP。
    (a) 不指定時，kubeadm 和 kubelet 怎麼選 IP？有什麼風險？選擇 DHCP 連線不到control panel
-   (b) 各用哪個參數指定？
+   (b) 各用哪個參數指定？kubeadm: --apiserver-advertise-address , kubelet: --node-ip
 
 8. 貼上你的 `mk-nodes.sh`。
-   (a) 連續執行兩次，第二次會發生什麼？
-   (b) 為什麼這個特性很重要？
+   (a) 連續執行兩次，第二次會發生什麼？skip , because the instances have been up.
+   (b) 為什麼這個特性很重要？避免ip 衝突。
 
 ---
 
