@@ -35,7 +35,53 @@ module hello
 go 1.27
 EOT
 cat > main.go <<'EOT'
-@@MAIN@@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+var version = "v1"
+
+func main() {
+	greeting := os.Getenv("GREETING") // 之後用 ConfigMap 設定
+	if greeting == "" {
+		greeting = "hello"
+	}
+	host, _ := os.Hostname() // 在 K8s 裡就是 Pod 名稱
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "%s from %s (%s)\n", greeting, host, version)
+	})
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "ok") // 之後給 probe 用
+	})
+	srv := &http.Server{Addr: ":8080", Handler: mux}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer stop()
+	go func() {
+		log.Printf("listening on :8080 pid=%d uid=%d", os.Getpid(), os.Getuid())
+		if err := srv.ListenAndServe(); err != http.ErrServerClosed {
+			log.Fatal(err)
+		}
+	}()
+
+	<-ctx.Done() // 等 SIGTERM
+	log.Print("SIGTERM received, finishing requests")
+	c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	srv.Shutdown(c)
+	log.Print("bye")
+}
 EOT
 ```
 
@@ -58,7 +104,7 @@ COPY . .
 RUN CGO_ENABLED=0 go build -o /app .
 ENTRYPOINT ["/app"]
 EOT
-docker build -f Dockerfile.single -t hello:single .
+docker build -f Dockerfile.single -t hello:single .      # 第一次要下載 Go image，實測約 5 分鐘
 docker images hello
 docker run -d --name h1 -p 8080:8080 hello:single
 curl localhost:8080
@@ -75,7 +121,10 @@ docker inspect -f '{{.State.Pid}}' h1
 2. 在 `lab` 執行 `pgrep` 看得到 container 裡的 `/app` 嗎？兩邊的 PID 一樣嗎？ ＿＿
 
 > [!success]- 實測結果
-> @@R1@@
+> 1. `DISK USAGE` 是 **1.43GB**，因為整套 Go 工具都在裡面
+> 2. **看得到**，但 PID 不同：`lab` 看到的是 `6848`，container 裡的 log 顯示 `pid=1`。同一個程序，因為 PID namespace 而有兩個號碼。`docker inspect` 給的是 host 上的 PID
+>
+> log 裡的 `uid=0` 表示它用 **root** 執行，這也是問題
 
 ---
 
@@ -121,7 +170,10 @@ docker exec h2 sh                                # 進去看看？
 > ```
 
 > [!success]- 實測結果
-> @@R2@@
+> 1. **20.3MB**，約是 `hello:single` 的 1/70
+> 2. **失敗**：`exec: "sh": executable file not found`。distroless 裡沒有 shell [7]
+>
+> log 顯示 `uid=65532`：`nonroot` 這個 tag 不用 root 執行。
 
 - **為什麼用 multi-stage**：只把需要的產物複製到最終 image，build 工具都留在前一個 stage [2]。image 更小，下載更快，可能有漏洞的東西也更少 [3]。
 - **`CGO_ENABLED=0`**：產生靜態連結的執行檔，這樣才能在幾乎是空的 image 裡執行。
@@ -140,7 +192,9 @@ docker build -t hello:v2 .                       # 只改了 main.go
 1. `COPY go.mod` ＿＿　2. `RUN go mod download` ＿＿　3. `COPY *.go` ＿＿　4. `RUN go build` ＿＿
 
 > [!success]- 實測結果
-> @@R3@@
+> - 沒改：全部 `CACHED`
+> - 改了 `main.go`：`COPY go.mod`、`go mod download` 是 `CACHED`；`COPY *.go` 和 `go build` 重做（build 花了 20 秒）
+>
 > 規則：某一層改變了，**後面的每一層都要重做** [5]。所以**不常改的放前面，常改的放後面**。
 
 ---
@@ -168,10 +222,15 @@ docker inspect -f '{{.Name}} exit={{.State.ExitCode}}' h2 h3
 2. A、B 的 exit code 各是多少？ ＿＿
 
 > [!success]- 實測結果
-> @@R4@@
+> | | 時間 | exit code | log 最後一行 |
+> |---|---|---|---|
+> | A：exec form | **1.3 秒** | **0** | `bye`（有收尾） |
+> | B：shell script | **11.2 秒** | **137** | `listening ...`（沒有收尾） |
 >
-> 只要把 `start.sh` 的最後一行改成 `exec /app` 就會修好：`exec` 讓 `/app` **取代** shell，成為 PID 1。
-> 寫成 shell form（`ENTRYPOINT /app`）也有同樣的風險：官方說明它會透過 `/bin/sh -c` 啟動，**不會傳遞 signal** [4]。所以一律用 exec form。
+> B 的 PID 1 是 shell，它不會把 SIGTERM 轉給 `/app`（log 顯示 `pid=7`）。Docker 等到逾時，就用 SIGKILL 強制結束 [8]。K8s 預設等 30 秒，所以就是 Day 2 Q6 的「刪 Pod 要等 30 秒」。
+>
+> 只要把 `start.sh` 的最後一行改成 `exec /app` 就會修好（實測 1.4 秒，log 有 `bye`）：`exec` 讓 `/app` **取代** shell，成為 PID 1。
+> 寫成 shell form（`ENTRYPOINT /app`）也有同樣的問題：它透過 `/bin/sh -c` 啟動，**不會傳遞 signal** [4]，實測等了 12.6 秒。所以一律用 exec form。
 
 ---
 
@@ -186,7 +245,13 @@ sudo journalctl -k | grep -i 'Memory cgroup out of memory' | tail -1
 **預測**：`oom` 和 `h3` 的 exit code 會不會一樣？`OOMKilled` 會不會一樣？ ＿＿
 
 > [!success]- 實測結果
-> @@R5@@
+> | | exit code | `OOMKilled` |
+> |---|---|---|
+> | `oom` | 137 | **true** |
+> | `h3`（實驗 4 逾時被結束） | 137 | **false** |
+>
+> kernel log：`Memory cgroup out of memory: Killed process 11695 (python)`
+>
 > 兩個都是被 SIGKILL 結束，所以**只看 137 分不出原因**，要看 `OOMKilled`（K8s 是 `Reason`）和 kernel log。
 
 ---
@@ -266,4 +331,4 @@ sed -i 's/"v2"/"v1"/' ~/hello/main.go
 6. Kubernetes — Images（"You should avoid using the :latest tag when deploying containers in production"），https://kubernetes.io/docs/concepts/containers/images/
 7. Distroless（不含 shell；`nonroot` tag），https://github.com/GoogleContainerTools/distroless
 8. Docker — docker container stop（先送 SIGTERM，逾時後送 SIGKILL），https://docs.docker.com/reference/cli/docker/container/stop/
-9. 本機實測 2026-12-29：臨時 VM（Ubuntu 24.04、2C/2G/10G，和 `lab` 相同規格），@@VER@@。實驗 6 未實測
+9. 本機實測 2026-12-29：臨時 VM（Ubuntu 24.04、2C/2G/10G，和 `lab` 相同規格），Docker 29.1.3、buildx 0.30.1。實驗 6 未實測

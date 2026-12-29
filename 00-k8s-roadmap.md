@@ -6,7 +6,7 @@ Status: active
 
 > 每次學習後更新此區塊，作為進度的唯一權威來源（換 agent session 時，先讀這裡再繼續）。
 
-- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。**下一步：Day 6 — Dockerfile + 複測**，教材尚未製作。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
+- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。**進行中：Day 6 — Dockerfile + 複測（Phase 0 最後一天）**，教材已備妥：[[2026-12-29-day6-dockerfile]]，做完接著寫複測卷 [[2026-12-29-phase0-retest]]（35 小題，通過標準 28 題且 ★ 題沒有 ❌），再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
 - **Phase 0 調整**：網路基礎比預期好，Phase 0 從 2 週縮短為約 6 天（Day 2 Container → Day 3 Linux+Bash → Day 4 NAT/DNS → Day 5 Multipass 環境 → Day 6 Dockerfile+複測），詳見 [[2026-12-21-day1-phase0-correction#結論：Phase 0 調整]]
 - **已完成 Phase**：（無）
 - **弱點清單**：
@@ -23,7 +23,7 @@ Status: active
   - **用直覺推論卻寫得像確定的答案**：F2 把「3 台壞 1 台」線性外推成「4 台壞 2 台」。可以用公式算的題目，先寫公式再代數字
   - Multi-stage Dockerfile 漏掉最關鍵的 `COPY --from`；「為什麼要用」只答到做法，沒答到目的
 - **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）；Bash 迴圈與 script、設定持久化、cloud-init 基本用法（Day 5 驗收）
-- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
+- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；[[2026-12-29-day6-dockerfile]]（Day 6 教材）、[[2026-12-29-phase0-retest]]（複測卷）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
 - **最後更新**：2026-12-29
 
 ---
@@ -102,7 +102,7 @@ Status: active
 | 磁碟 | Multipass 已改存 **D:**（剩約 343 GB），見 [[2026-12-21-multipass-storage-d-drive]] | ✅ 空間不再是瓶頸 |
 | Multipass | **1.17.2**，driver 已改為 **hcs** | VirtualBox driver 在 1.17 已棄用、1.18 移除；HCS 支援 Win10 Home。見 [[2026-12-21-multipass-hcs-driver]] |
 | 既有 VM | 無（`chipper-cub` 已刪除） | |
-| Docker Desktop | 已安裝（含 kubectl） | 可用來練 Dockerfile；Windows 上的 kubectl 可以直接操作 multipass 叢集 |
+| Docker Desktop | **沒有安裝**（2026-12-29 更正），Windows 也沒有 kubectl | Dockerfile 在 `lab` 裡用 `docker.io` 練習；Phase 1 要另外在 Windows 安裝 kubectl |
 
 ### （已不適用，留作對照）VirtualBox driver 的兩個網路坑
 
