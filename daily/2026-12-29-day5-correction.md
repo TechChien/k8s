@@ -26,9 +26,12 @@
 2. **「現況和設定」真的懂了**：Q3 三小題全對。這是 Day 2、Day 3 一直出現的弱點。
 3. **兩題的「為什麼」沒有作答**：Q2(a)、Q4(a) 都只答了怎麼做。交卷前先數一下有幾小題。
 
-### ⚠️ 待確認：實作
+### ✅ 實作已完成（2026-12-29 晚上，agent 在 VM 內確認）
 
-在這台電腦上找不到 `cluster/` 資料夾、`mk-nodes.sh`，也沒有 `cp1`、`w1`、`w2` [1]。Phase 1 需要這三台，步驟在最後面。
+訂正當下還找不到三台 node，之後使用者用自己的 `mk-nodes.sh` 建好了：
+- `cp1`、`w1`、`w2` 的固定 IP、`/etc/hosts`、`ip_forward` 都正確，`node-check.sh` 都是 `failed: 0`
+- `w1` 重開後：`journalctl --list-boots` 有 2 筆，DHCP 由 `.14` 換成 `.245`，`10.97.0.21` 不變，`ip_forward = 1`，`runcmd.log` 仍是 1 行
+- **教訓**：第一次回報「重開後 IP 還在」時，`w1` 其實沒有重開（開機紀錄只有 1 筆）。要先用 `uptime -s` 或 `journalctl --list-boots` 證明重開機發生了
 
 ---
 
@@ -119,7 +122,7 @@ write_files:
 
 ---
 
-## 要你動手的部分：建立三台 node
+## 要你動手的部分：建立三台 node（✅ 已完成）
 
 在 Windows 的 **Git Bash**：
 ```bash
