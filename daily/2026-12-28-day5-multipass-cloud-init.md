@@ -66,7 +66,7 @@ multipass transfer broken.yaml lab:/home/ubuntu/
 multipass exec lab -- sudo cloud-init schema -c /home/ubuntu/broken.yaml
 ```
 **預測**（先用眼睛找）：
-1. 三個錯分別是什麼？ 第一行期待 #cloud-config ,
+1. 三個錯分別是什麼？ 第一行期待 #cloud-config , package is unexpected , echo command syntax error
 
 修改 `broken.yaml`，重新 `transfer` 和驗證，直到出現 `Valid schema`。
 
