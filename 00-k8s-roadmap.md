@@ -6,25 +6,25 @@ Status: active
 
 > 每次學習後更新此區塊，作為進度的唯一權威來源（換 agent session 時，先讀這裡再繼續）。
 
-- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。**進行中：Day 5 — 固定 IP 與 cloud-init**，教材已備妥：[[2026-12-28-day5-multipass-cloud-init]]，待完成 4 個實驗（產出 `cluster/mk-nodes.sh` 與 `cp1`、`w1`、`w2`）與 7 題驗收題，再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
+- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。⚠️ **Day 5 實作待確認**：2026-12-29 在這台電腦上找不到 `cluster/mk-nodes.sh` 和 `cp1`、`w1`、`w2`，Phase 1 前要完成。**下一步：Day 6 — Dockerfile + 複測**，教材尚未製作。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
 - **Phase 0 調整**：網路基礎比預期好，Phase 0 從 2 週縮短為約 6 天（Day 2 Container → Day 3 Linux+Bash → Day 4 NAT/DNS → Day 5 Multipass 環境 → Day 6 Dockerfile+複測），詳見 [[2026-12-21-day1-phase0-correction#結論：Phase 0 調整]]
 - **已完成 Phase**：（無）
 - **弱點清單**：
-  - **【最優先】照規則逐步計算（Day 4 Q5a）**：`statistic` 的機率只寫 1/3，沒算出第二條是 1/2（第 i 條 = 1 ÷ 剩下的後端數）
+  - **【最優先】「為什麼」漏答或答錯（Day 5 Q1a/Q2a/Q4a/Q7b）**：知道怎麼做，但說不出原因；重開機後連不到，原因是 DHCP 換了 IP，不是「還沒起來」
+  - **照規則逐步計算（Day 4 Q5a）**：`statistic` 的機率只寫 1/3，沒算出第二條是 1/2（第 i 條 = 1 ÷ 剩下的後端數）
   - **結論對、理由錯（Day 4 Q4a）**：ClusterIP ping 不通是因為規則只處理 clusterIP + port，不是 DNAT 有問題
   - **`dig` 不套用 `search`（Day 4 Q7c）**：在 Pod 裡查 Service 要用 `dig +search` 或 `getent`
   - **exit code 與 Bash 語法**：`if` 沒有 `else` 時回傳 0，導致檢查 script 永遠成功；`for` 的 `do` 寫成 `then`
-  - **寫完沒執行、沒對照預期**：Day 3 有三個錯執行一次就會發現
+  - **寫完沒執行、沒對照預期**：Day 3 有三個錯執行一次就會發現；Day 5 Q5 漏掉 `# cloud-config` 多一個空格，跑 `cloud-init schema` 就會發現
   - **已刪除但還開著的檔案**：`df` / `du` 對不上的原因、`lsof +aL1`
   - **設定和證據分不清**：`cpu.max` 是上限，`cpu.stat` 的 `nr_throttled` 才證明有被限速；`sysctl -w` 沒加 `sudo` 時雖有一行 `permission denied`，仍印出新值並回傳 0，要重新讀值（Day 4 Q3b）；137 要看 `Reason` 和 `journalctl -k` 才知道是不是 OOM
-  - **題目後半段漏答**：第一層答對，但「用什麼指令、哪個欄位、怎麼修」沒答完整（Day 2 Q2/Q3/Q5/Q6，排入 Day 6 複測；Day 3 的 Q1c/Q4/Q5c/Q6a/TODO 5、Day 4 的 Q3b/Q4a/Q5a/Q7c 也一併複測）
+  - **題目後半段漏答**：第一層答對，但「用什麼指令、哪個欄位、怎麼修」沒答完整（Day 2 Q2/Q3/Q5/Q6，排入 Day 6 複測；Day 3 的 Q1c/Q4/Q5c/Q6a/TODO 5、Day 4 的 Q3b/Q4a/Q5a/Q7c、Day 5 的 Q1a/Q2a/Q4a/Q5/Q7b 也一併複測）
   - **精確指令或名詞記不牢**（跟 SD 課程同一個弱點）：`journal` → `journalctl -u`、`resolve.conf` → `resolv.conf`、`nginx -d`、NAT 的 T 是 Translation
   - **用直覺推論卻寫得像確定的答案**：F2 把「3 台壞 1 台」線性外推成「4 台壞 2 台」。可以用公式算的題目，先寫公式再代數字
   - Multi-stage Dockerfile 漏掉最關鍵的 `COPY --from`；「為什麼要用」只答到做法，沒答到目的
-  - 不會：cloud-init
-- **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）
-- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（Day 5 教材）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
-- **最後更新**：2026-12-28
+- **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）；Bash 迴圈與 script、設定持久化、cloud-init 基本用法（Day 5 驗收）
+- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
+- **最後更新**：2026-12-29
 
 ---
 

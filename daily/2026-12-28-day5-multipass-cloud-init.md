@@ -1,7 +1,7 @@
 # Day 5 — Multipass 環境：固定 IP 與 cloud-init
 
 日期：2026-12-28
-路線圖：[[00-k8s-roadmap]] ｜ 對應錯題：D2、E2（[[2026-12-21-day1-phase0-correction]]）、VM 換 IP（[[2026-12-21-multipass-hcs-driver]]）
+路線圖：[[00-k8s-roadmap]] ｜ 對應錯題：D2、E2（[[2026-12-21-day1-phase0-correction]]）、VM 換 IP（[[2026-12-21-multipass-hcs-driver]]） ｜ 訂正：[[2026-12-29-day5-correction]]
 
 **今天的目標**：執行一支 script，就得到 Phase 1 要用的三台 node：`cp1`、`w1`、`w2`。IP 固定、名稱互通、前置作業都做好。
 
