@@ -1,0 +1,99 @@
+# Phase 0 複測卷
+
+日期：2026-12-29
+路線圖：[[00-k8s-roadmap]] ｜ 前置：先完成 [[2026-12-29-day6-dockerfile]] 的實驗
+
+**範圍**：Day 1～5 所有 ⚠️ / ❌ 的觀念，全部換成新情境。
+
+**規則**：
+1. **不看筆記**。目標 60 分鐘，超過也沒關係，記下實際時間。
+2. 每一小題都要回答。不會就寫「不知道」，猜的就標「猜」。
+3. 交卷前，數一次有沒有漏掉小題（共 **35** 小題）。
+4. 指令可以在 `lab` 執行確認。**有執行過的，在答案後面標「已執行」**。
+
+**通過標準**：✅ 達到 **28 題（80%）**，而且標 ★ 的 5 題全部不是 ❌。通過就進 Phase 1；沒通過，只補錯的題目，不重來。
+
+---
+
+## A. Linux 與 Bash
+
+1. `systemctl status containerd` 顯示 `Active: failed`、`status=1/FAILURE`。
+   (a) `1/FAILURE` 告訴你什麼？
+   (b) 寫出看原因的指令。
+
+2. 你在一台新 node 安裝了 containerd，它現在是停止的，也沒有設定開機啟動。寫**一行**指令同時解決這兩件事。
+
+3. `/var` 使用率 95%。
+   (a) 寫出找最大目錄的指令。
+   (b) `du` 加總只有 30%。原因是什麼？寫出確認的指令。
+   (c) 某個程序正在寫入一個很大的 log。為什麼不該直接 `rm`？應該怎麼做？
+
+4. ★ 這支 script 放在 `kubeadm join` 前面做檢查：
+   ```bash
+   ok=0
+   for h in cp1 w1
+     ping -c1 -W1 $h >/dev/null && ok=$((ok+1))
+   done
+   if [ "$ok" -eq 2 ]; then echo "all reachable"; fi
+   ```
+   (a) 找出語法錯誤並改正。
+   (b) 語法修好後，`w1` 連不到時，exit code 是多少？會造成什麼問題？
+   (c) 寫出修正。
+
+## B. 網路
+
+5. (a) 封包從 Pod 連到外網，經過 node 時改寫哪個位址？叫什麼 NAT？
+   (b) 封包從 Pod 連到 ClusterIP，改寫哪個位址？叫什麼 NAT？
+
+6. ★ Service 有 **4 個**後端，用 `statistic --probability` 平均分配。四條規則各寫多少？寫出算式。
+
+7. kube-proxy 使用 iptables 模式。你在 Pod 裡執行 `ping <ClusterIP>`，不通。
+   (a) 這能證明 Service 壞了嗎？為什麼？
+   (b) 寫出正確的測試指令。
+
+8. 在 Pod 裡，`dig +short db` 沒有結果，但應用程式連 `db` 正常。
+   (a) `dig` 實際查詢的名稱是什麼？
+   (b) 寫出一個能查到結果的指令。
+
+9. `curl https://10.97.0.11:6443` 出現 `certificate verify failed`。除了「CA 不受信任」，再寫出兩種可能原因。
+
+## C. Container
+
+10. 同事說「container 就是輕量的 VM」。
+    (a) 指出最根本的差別。
+    (b) namespace 和 cgroup 各負責什麼？
+
+11. 一個 container 的 exit code 是 137。
+    (a) 可能的兩種原因是什麼？
+    (b) 用 `kubectl` 看哪個欄位分辨？
+    (c) 在 node 上用什麼指令找 kernel 的證據？
+
+12. 服務很慢，但沒有重啟。你懷疑被 CPU limit 限速。看哪個 cgroup 檔案的哪個欄位**證明**？
+
+13. ★ 三種情況各會發生什麼？
+    (a) 刪除一個單獨建立的 Pod
+    (b) 刪除 Deployment 管理的 Pod
+    (c) Pod 裡的程式每次啟動 3 秒後就自己結束
+
+## D. 環境與分散式
+
+14. ★ 叢集重開機後，worker 一直連不到 control plane，等了 10 分鐘還是一樣。
+    (a) 最可能的原因是什麼？
+    (b) 用什麼指令確認？
+
+15. (a) 為什麼不能把 Multipass VM 的 DHCP 關掉？
+    (b) 為什麼改 `/etc/cloud/templates/hosts.debian.tmpl`，不直接改 `/etc/hosts`？
+
+16. 你執行 `sysctl -w net.ipv4.ip_forward=1`，畫面印出 `net.ipv4.ip_forward = 1`，但 Pod 之間還是不通。
+    (a) 可能發生了什麼？
+    (b) 用什麼指令確認？
+
+17. ★ etcd 有 5 台。
+    (a) 寫出 quorum 公式並代入數字。可以壞幾台？
+    (b) 加到 6 台，可以壞幾台？值得加嗎？
+
+18. 你的建立 script 執行到第 2 台失敗。為什麼「已存在就跳過」很重要？這個特性叫什麼？
+
+---
+
+作答時間：＿＿ 分鐘
