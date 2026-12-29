@@ -207,9 +207,9 @@ multipass exec w1 -- sysctl net.ipv4.ip_forward
 multipass exec w1 -- sudo cat /root/runcmd.log
 ```
 **預測**：
-1. 兩個 IP 中，哪個會變、哪個不變？ ＿＿
-2. `runcmd.log` 會有幾行？ ＿＿
-3. `runcmd` 沒有再跑，固定 IP 為什麼還在？ ＿＿
+1. 兩個 IP 中，哪個會變、哪個不變？ 10.97.0.21 不變，DHCP會變
+2. `runcmd.log` 會有幾行？ 1
+3. `runcmd` 沒有再跑，固定 IP 為什麼還在？ 60-static.yaml 
 
 > [!success]- 實測結果
 > 1. DHCP 的會變（實測 `.28` → `.163`），`.21` 不變
@@ -224,7 +224,7 @@ multipass exec w1 -- sudo cat /root/runcmd.log
 multipass exec w1 -- ip route get 1.1.1.1
 ```
 **預測**：
-4. `src` 會是哪個 IP？ ＿＿
+4. `src` 會是哪個 IP？ 10.97.0.21
 
 > [!success]- 實測結果
 > 是 **DHCP 的 IP**，不是 `.21`，因為預設路由是 DHCP 給的。
@@ -253,12 +253,12 @@ multipass stop cp1 w1 w2
 ## 驗收題（不看上面；每一小題都要回答，寫指令的題目先執行過再交）
 
 1. 你的 kubeadm 叢集原本正常，重開機後 worker 全部連不到 control plane。
-   (a) 最可能的原因是什麼？
-   (b) 為什麼把 kubeconfig 裡的 IP 改成新的還不夠？
+   (a) 最可能的原因是什麼？固定ip 還沒起來，導致暫時連線不到cp。
+   (b) 為什麼把 kubeconfig 裡的 IP 改成新的還不夠？憑證還要重簽。
 
 2. 同事把 VM 的 netplan 改成 `dhcp4: false` 加上靜態 IP。之後 VM ping 得到，但 `multipass exec` 不能用。
    (a) 為什麼？
-   (b) 應該怎麼設定？
+   (b) 應該怎麼設定？需要dhcp4:true 配一個靜態ip
 
 3. 你在 cloud-init 只寫了 `runcmd: [swapoff -a, sysctl -w net.ipv4.ip_forward=1]`。
    (a) 第一次開機後，兩項設定有沒有生效？
@@ -272,17 +272,17 @@ multipass stop cp1 w1 w2
 5. 找出錯誤並改正：
    ```yaml
    # cloud-config
-   package:
+   packages: <-- unexpected attribute
      - containerd
    runcmd:
-     - echo note: done > /root/done
+     - 'echo note: done > /root/done' <--- wrap with single quote
    ```
 
 6. node 有 `10.97.0.98`（DHCP）和 `10.97.0.11`（固定）兩個 IP。
-   (a) 不指定時，kubeadm 和 kubelet 怎麼選 IP？有什麼風險？
+   (a) 不指定時，kubeadm 和 kubelet 怎麼選 IP？有什麼風險？選擇 DHCP 連線不到control panel
    (b) 各用哪個參數指定？
 
-7. 貼上你的 `mk-nodes.sh`。
+8. 貼上你的 `mk-nodes.sh`。
    (a) 連續執行兩次，第二次會發生什麼？
    (b) 為什麼這個特性很重要？
 
