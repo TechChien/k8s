@@ -59,13 +59,14 @@
 
 7. kube-proxy 使用 iptables 模式。你在 Pod 裡執行 `ping <ClusterIP>`，不通。
    (a) 這能證明 Service 壞了嗎？為什麼？ 不能，因為 Service是 <ip><port> ， ping 是 ICMP
-   (b) 寫出正確的測試指令。 ss ip:port
+   (b) 寫出正確的測試指令。 curl http://ip:port
 
 8. 在 Pod 裡，`dig +short db` 沒有結果，但應用程式連 `db` 正常。
-   (a) `dig` 實際查詢的名稱是什麼？
-   (b) 寫出一個能查到結果的指令。
+   (a) `dig` 實際查詢的名稱是什麼？ db.cluster.local
+   (b) 寫出一個能查到結果的指令。 dig +search db
 
 9. `curl https://10.97.0.11:6443` 出現 `certificate verify failed`。除了「CA 不受信任」，再寫出兩種可能原因。
+   ans: 憑證過期，ip沒有在SAN名單內
 
 ## C. Container
 
