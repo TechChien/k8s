@@ -117,8 +117,8 @@ pgrep -ax app                                    # 在 lab 看
 docker inspect -f '{{.State.Pid}}' h1
 ```
 **預測**：
-1. image 大約多大？（app 本身只有幾 MB） ＿＿
-2. 在 `lab` 執行 `pgrep` 看得到 container 裡的 `/app` 嗎？兩邊的 PID 一樣嗎？ ＿＿
+1. image 大約多大？（app 本身只有幾 MB） 1G
+2. 在 `lab` 執行 `pgrep` 看得到 container 裡的 `/app` 嗎？兩邊的 PID 一樣嗎？看的到，不一樣，一個是host上的PID，container裡面的PID是1(第一個程序)
 
 > [!success]- 實測結果
 > 1. `DISK USAGE` 是 **1.43GB**，因為整套 Go 工具都在裡面
