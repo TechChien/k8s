@@ -164,7 +164,7 @@ docker exec h2 sh                                # 進去看看？
 ```
 **預測**：
 1. `hello:v1` 大約多大？ 1G
-2. `docker exec h2 sh` 會成功嗎？ 會
+2. `docker exec h2 sh` 會成功嗎？ 不會，distroless版本沒有提供 shell
 
 > [!success]- 參考解答（做完再看）
 > ```dockerfile
