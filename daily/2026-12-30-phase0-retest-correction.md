@@ -357,13 +357,21 @@ Dec 30 22:02:32 lab sshd[32065]: pam_unix(sshd:session): session opened for user
    ```bash
    #!/bin/bash
    ok=0
-   for ip in "127.0.0.1 127.0.0.2"
+   for ip in 127.0.0.1 127.0.0.2
    do
      ping -c1 -W1 "$ip" >/dev/null 2&>1 && ok=$((ok+1))
    done
    [ "$ok" -eq 2 ]
    ```
-4. 🖥 在 `lab` 執行 `dig cache`，它實際查詢的名稱是什麼？從輸出的哪一段看出來？
+4. 🖥 在 `lab` 執行 `dig cache`，它實際查詢的名稱是什麼？ cache.
+   從輸出的哪一段看出來？
+```
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 65494
+;; QUESTION SECTION:
+;cache.                         IN      A
+```
+
 5. 兩個 container 都是 137。A 的 `Reason` 是 `OOMKilled`，B 的是 `Error`，而且 B 當時正在被刪除。
    (a) A、B 分別是誰送的 SIGKILL？為什麼送？
    (b) `Reason` 在 `kubectl describe pod` 的哪一段？
