@@ -203,7 +203,7 @@ sed -i 's/"v1"/"v2"/' main.go
 docker build -t hello:v2 .                       # 只改了 main.go
 ```
 **預測**：改了 `main.go` 後，哪些步驟會顯示 `CACHED`，哪些會重做？
-1. `COPY go.mod` ＿＿　2. `RUN go mod download` ＿＿　3. `COPY *.go` ＿＿　4. `RUN go build` ＿＿
+1. `COPY go.mod` no　2. `RUN go mod download` no 3. `COPY *.go` yes　4. `RUN go build` yes
 
 > [!success]- 實測結果
 > - 沒改：全部 `CACHED`
