@@ -232,8 +232,8 @@ docker logs h3
 docker inspect -f '{{.Name}} exit={{.State.ExitCode}}' h2 h3
 ```
 **預測**：
-1. A、B 各要多久？ ＿＿
-2. A、B 的 exit code 各是多少？ ＿＿
+1. A、B 各要多久？ instant, 10s
+2. A、B 的 exit code 各是多少？ 0, 137
 
 > [!success]- 實測結果
 > | | 時間 | exit code | log 最後一行 |
