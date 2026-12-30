@@ -376,12 +376,27 @@ Dec 30 22:02:32 lab sshd[32065]: pam_unix(sshd:session): session opened for user
    (a) A、B 分別是誰送的 SIGKILL？為什麼送？都是kernel，一個OOM，一個原因需要查，使用 journalctl -k
    (b) `Reason` 在 `kubectl describe pod` 的哪一段？Status
 6. ★ Deployment 有 3 個 Pod，image 裡的程式每次印出 `done` 後就 exit 0。5 分鐘後執行 `kubectl get pods`，你會看到幾個 Pod、什麼狀態、`RESTARTS` 是多少（大概）？Pod 的名字會變嗎？3 個，Starting，不會算， 名稱不會變
-7. 🖥 寫出只顯示 `eth0` 位址的指令。
+7. 🖥 寫出只顯示 `eth0` 位址的指令。ip -br addr show dev eth0
+```
+eth0             UP             10.97.0.142/24 metric 100 fe80::5054:ff:fed8:3613/64
+```
 8. 🖥 不加 `sudo`，把 `vm.swappiness` 改成 5。
-   (a) 畫面說改成多少？exit code 是多少？
-   (b) 用什麼證明真正的值？
+   (a) 畫面說改成多少？exit code 是多少？5 , exit code=0
+```
+sysctl: permission denied on key "vm.swappiness", ignoring
+vm.swappiness = 5
+```
+   (b) 用什麼證明真正的值？ sysctl vm.swappiness
+   ```
+   vm.swappiness = 60
+   ```
 9. ★ etcd 有 7 台。寫出 quorum 的公式並代入數字，再算可以壞幾台。
-10. `mk-nodes.sh` 建好 `cp1` 後，`w1` 下載逾時失敗。你修好網路後重跑。「已存在就跳過」拿掉的話，會停在哪一台？
+```
+Q = floor(N/2) + 1
+
+7 - Q = 3 (可以壞的數量) 
+```
+10. `mk-nodes.sh` 建好 `cp1` 後，`w1` 下載逾時失敗。你修好網路後重跑。「已存在就跳過」拿掉的話，會停在哪一台？停在cp1
 
 ---
 
