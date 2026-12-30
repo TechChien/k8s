@@ -138,6 +138,20 @@ docker inspect -f '{{.State.Pid}}' h1
 5. 只從 `builder` 拿 `/app`（**Day 1 漏掉的就是這一行**）
 6. 標明 port 8080；`ENTRYPOINT` 用 exec form
 
+```Dockerfile
+FROM golang:1.27 as builder
+WORKDIR /src
+COPY go.mod .
+RUN go mod download
+COPY *.go .
+RUN CGO_ENABLED=0 go build -o /app .
+
+FROM golang:1.27
+COPY --from=builder /app .
+ENTRYPOINT ["/app"]
+```
+
+
 存成 `~/hello/Dockerfile`，然後：
 ```bash
 docker build -t hello:v1 .
