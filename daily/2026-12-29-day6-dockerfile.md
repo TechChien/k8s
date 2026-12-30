@@ -313,25 +313,26 @@ sed -i 's/"v2"/"v1"/' ~/hello/main.go
    ```dockerfile
    FROM node:22
    WORKDIR /app
-   COPY . .
+   COPY ./package.json .
    RUN npm ci
-   CMD npm start
+   COPY . .
+   CMD ['exec','npm','start']
    ```
-   (a) 為什麼？
+   (a) 為什麼？ 因為`COPY . .` 在`npm ci`之前表示有檔案改變，`COPY . .`後cache失效重作。
    (b) 改正它（順便修正 signal 的問題）。
 
 3. 你的 Pod 刪除時總是等滿 30 秒，`ENTRYPOINT` 是 `["/start.sh"]`。
-   (a) 原因是什麼？
-   (b) 改哪一行？
-   (c) 等滿之後，container 的 exit code 會是多少？
+   (a) 原因是什麼？因為 shell PID =1 不會把 signal傳給 app
+   (b) 改哪一行？改 ENTRYPOINT `["exec /start.sh"]`
+   (c) 等滿之後，container 的 exit code 會是多少？ 137
 
 4. 同事想 `kubectl exec` 進 distroless 的 container 除錯，結果失敗。
-   (a) 為什麼？
-   (b) 為什麼正式環境還是值得用它？
+   (a) 為什麼？因為 distroless 沒有shell
+   (b) 為什麼正式環境還是值得用它？因為安裝套件少，減少曝顯漏洞相對少
 
 5. 正式環境部署 `myapp:latest`。
-   (a) 有什麼問題？
-   (b) 應該怎麼寫？
+   (a) 有什麼問題？有，latest是動態指標，會指向最新版本。
+   (b) 應該怎麼寫？固定版本
 
 ---
 
