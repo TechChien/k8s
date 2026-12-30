@@ -6,7 +6,7 @@ Status: active
 
 > 每次學習後更新此區塊，作為進度的唯一權威來源（換 agent session 時，先讀這裡再繼續）。
 
-- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。**進行中：Day 6 — Dockerfile + 複測（Phase 0 最後一天）**，教材已備妥：[[2026-12-29-day6-dockerfile]]，做完接著寫複測卷 [[2026-12-29-phase0-retest]]（35 小題，通過標準 28 題且 ★ 題沒有 ❌），再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
+- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。Day 6 驗收題已訂正（11 小題 6✅ 3⚠️ 2❌），`hello:v1`（20.3MB）已確認在**外出那台 PC** 的 `lab`；原本那台要用時，從 Docker Hub 下載（是否已 push 待確認）或照 Day 6 教材重建。**進行中：Phase 0 複測（最後一關）**，寫複測卷 [[2026-12-29-phase0-retest]]（35 小題，通過標準 28 題且 ★ 題沒有 ❌），再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
 - **Phase 0 調整**：網路基礎比預期好，Phase 0 從 2 週縮短為約 6 天（Day 2 Container → Day 3 Linux+Bash → Day 4 NAT/DNS → Day 5 Multipass 環境 → Day 6 Dockerfile+複測），詳見 [[2026-12-21-day1-phase0-correction#結論：Phase 0 調整]]
 - **已完成 Phase**：（無）
 - **弱點清單**：
@@ -15,16 +15,17 @@ Status: active
   - **結論對、理由錯（Day 4 Q4a）**：ClusterIP ping 不通是因為規則只處理 clusterIP + port，不是 DNAT 有問題
   - **`dig` 不套用 `search`（Day 4 Q7c）**：在 Pod 裡查 Service 要用 `dig +search` 或 `getent`
   - **exit code 與 Bash 語法**：`if` 沒有 `else` 時回傳 0，導致檢查 script 永遠成功；`for` 的 `do` 寫成 `then`
-  - **寫完沒執行、沒對照預期**：Day 3 有三個錯執行一次就會發現；Day 5 Q5 漏掉 `# cloud-config` 多一個空格，跑 `cloud-init schema` 就會發現
+  - **寫完沒執行、沒對照預期**：Day 3 有三個錯執行一次就會發現；Day 5 Q5 漏掉 `# cloud-config` 多一個空格，跑 `cloud-init schema` 就會發現；Day 6 Q2b、Q3b 各 run 一次就會發現
   - **已刪除但還開著的檔案**：`df` / `du` 對不上的原因、`lsof +aL1`
   - **設定和證據分不清**：`cpu.max` 是上限，`cpu.stat` 的 `nr_throttled` 才證明有被限速；`sysctl -w` 沒加 `sudo` 時雖有一行 `permission denied`，仍印出新值並回傳 0，要重新讀值（Day 4 Q3b）；137 要看 `Reason` 和 `journalctl -k` 才知道是不是 OOM
   - **題目後半段漏答**：第一層答對，但「用什麼指令、哪個欄位、怎麼修」沒答完整（Day 2 Q2/Q3/Q5/Q6，排入 Day 6 複測；Day 3 的 Q1c/Q4/Q5c/Q6a/TODO 5、Day 4 的 Q3b/Q4a/Q5a/Q7c、Day 5 的 Q1a/Q2a/Q4a/Q5/Q7b 也一併複測）
   - **精確指令或名詞記不牢**（跟 SD 課程同一個弱點）：`journal` → `journalctl -u`、`resolve.conf` → `resolv.conf`、`nginx -d`、NAT 的 T 是 Translation
   - **用直覺推論卻寫得像確定的答案**：F2 把「3 台壞 1 台」線性外推成「4 台壞 2 台」。可以用公式算的題目，先寫公式再代數字
-  - Multi-stage Dockerfile 漏掉最關鍵的 `COPY --from`；「為什麼要用」只答到做法，沒答到目的
-- **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）；Bash 迴圈與 script、設定持久化、cloud-init 基本用法（Day 5 驗收）
-- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；[[2026-12-29-day6-dockerfile]]（Day 6 教材）、[[2026-12-29-phase0-retest]]（複測卷）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
-- **最後更新**：2026-12-29
+  - **`exec` 放錯位置（Day 6 Q2b/Q3b）**：`exec` 是 shell 內建指令，要寫在 `start.sh` 的最後一行（`exec /app`），不能放進 `["..."]`；exec form 是 JSON，要用雙引號
+  - **build 成功不代表能執行（Day 6 Q1b）**：build 不檢查 `ENTRYPOINT` 的檔案存不存在，要 `docker run` 一次
+- **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）；Bash 迴圈與 script、設定持久化、cloud-init 基本用法（Day 5 驗收）；multi-stage 的 `COPY --from` 與目的、cache 順序、用 `OOMKilled` 分辨 137（Day 6 驗收）
+- **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；[[2026-12-29-day6-dockerfile]]（教材+作答）→ [[2026-12-30-day6-correction]]（訂正）；[[2026-12-29-phase0-retest]]（複測卷）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）
+- **最後更新**：2026-12-30
 
 ---
 
