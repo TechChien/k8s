@@ -71,40 +71,45 @@
 ## C. Container
 
 10. 同事說「container 就是輕量的 VM」。
-    (a) 指出最根本的差別。
-    (b) namespace 和 cgroup 各負責什麼？
+    (a) 指出最根本的差別。container 是在host 上的一個程序，VM有獨立的kernel。
+    (b) namespace 和 cgroup 各負責什麼？namespace管能看到什麼，cgroup管能用多少
 
 11. 一個 container 的 exit code 是 137。
-    (a) 可能的兩種原因是什麼？
-    (b) 用 `kubectl` 看哪個欄位分辨？
-    (c) 在 node 上用什麼指令找 kernel 的證據？
+    (a) 可能的兩種原因是什麼？ oom , signal kill
+    (b) 用 `kubectl` 看哪個欄位分辨？ OOMKilled
+    (c) 在 node 上用什麼指令找 kernel 的證據？ journalctl -k
 
-12. 服務很慢，但沒有重啟。你懷疑被 CPU limit 限速。看哪個 cgroup 檔案的哪個欄位**證明**？
+12. 服務很慢，但沒有重啟。你懷疑被 CPU limit 限速。看哪個 cgroup 檔案的哪個欄位**證明**？ cpu.stat nr_period nr_throttle
 
 13. ★ 三種情況各會發生什麼？
-    (a) 刪除一個單獨建立的 Pod
-    (b) 刪除 Deployment 管理的 Pod
-    (c) Pod 裡的程式每次啟動 3 秒後就自己結束
+    (a) 刪除一個單獨建立的 Pod: Pod移除
+    (b) 刪除 Deployment 管理的 Pod: ReplicaSet會起設定的Pod數量取代原來刪除的Pod
+    (c) Pod 裡的程式每次啟動 3 秒後就自己結束: Pod停止
 
 ## D. 環境與分散式
 
 14. ★ 叢集重開機後，worker 一直連不到 control plane，等了 10 分鐘還是一樣。
-    (a) 最可能的原因是什麼？
-    (b) 用什麼指令確認？
+    (a) 最可能的原因是什麼？ ip 改變， 導致憑證上簽署的IP對不起來而連不上。
+    (b) 用什麼指令確認？ ip dev eth0(完整指令沒有記)， 看ip有沒有變換
 
-15. (a) 為什麼不能把 Multipass VM 的 DHCP 關掉？
-    (b) 為什麼改 `/etc/cloud/templates/hosts.debian.tmpl`，不直接改 `/etc/hosts`？
+15. (a) 為什麼不能把 Multipass VM 的 DHCP 關掉？ 因為 multipass 是靠這個dhcp配發的ip連線到 vm
+    (b) 為什麼改 `/etc/cloud/templates/hosts.debian.tmpl`，不直接改 `/etc/hosts`？ 因為 managed-hosts會覆蓋原本的/etc/hosts設定
 
 16. 你執行 `sysctl -w net.ipv4.ip_forward=1`，畫面印出 `net.ipv4.ip_forward = 1`，但 Pod 之間還是不通。
-    (a) 可能發生了什麼？
-    (b) 用什麼指令確認？
+    (a) 可能發生了什麼？ 不知道
+    (b) 用什麼指令確認？ 不知道
 
 17. ★ etcd 有 5 台。
-    (a) 寫出 quorum 公式並代入數字。可以壞幾台？
-    (b) 加到 6 台，可以壞幾台？值得加嗎？
+    (a) 寫出 quorum 公式並代入數字。可以壞幾台？ 2
+    (b) 加到 6 台，可以壞幾台？值得加嗎？ 2，不值得
 
-18. 你的建立 script 執行到第 2 台失敗。為什麼「已存在就跳過」很重要？這個特性叫什麼？
+18. 你的建立 script 執行到第 2 台失敗。為什麼「已存在就跳過」很重要？這個特性叫什麼？ 避免重複啟動同一個ip設定的VM，冪等部署，避免重複部署。
 
 ---
 
 作答時間：＿＿ 分鐘
+
+3 => 1
+4 => 1
+5 => 2
+6 => 2
