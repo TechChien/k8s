@@ -146,7 +146,7 @@ RUN go mod download
 COPY *.go .
 RUN CGO_ENABLED=0 go build -o /app .
 
-FROM golang:1.27
+FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=builder /app /app
 ENTRYPOINT ["/app"]
 ```
@@ -163,8 +163,8 @@ docker logs h2                                   # 看 uid
 docker exec h2 sh                                # 進去看看？
 ```
 **預測**：
-1. `hello:v1` 大約多大？ ＿＿
-2. `docker exec h2 sh` 會成功嗎？ ＿＿
+1. `hello:v1` 大約多大？ 1G
+2. `docker exec h2 sh` 會成功嗎？ 會
 
 > [!success]- 參考解答（做完再看）
 > ```dockerfile
