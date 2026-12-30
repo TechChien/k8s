@@ -373,9 +373,9 @@ Dec 30 22:02:32 lab sshd[32065]: pam_unix(sshd:session): session opened for user
 ```
 
 5. 兩個 container 都是 137。A 的 `Reason` 是 `OOMKilled`，B 的是 `Error`，而且 B 當時正在被刪除。
-   (a) A、B 分別是誰送的 SIGKILL？為什麼送？
-   (b) `Reason` 在 `kubectl describe pod` 的哪一段？
-6. ★ Deployment 有 3 個 Pod，image 裡的程式每次印出 `done` 後就 exit 0。5 分鐘後執行 `kubectl get pods`，你會看到幾個 Pod、什麼狀態、`RESTARTS` 是多少（大概）？Pod 的名字會變嗎？
+   (a) A、B 分別是誰送的 SIGKILL？為什麼送？都是kernel，一個OOM，一個原因需要查，使用 journalctl -k
+   (b) `Reason` 在 `kubectl describe pod` 的哪一段？Status
+6. ★ Deployment 有 3 個 Pod，image 裡的程式每次印出 `done` 後就 exit 0。5 分鐘後執行 `kubectl get pods`，你會看到幾個 Pod、什麼狀態、`RESTARTS` 是多少（大概）？Pod 的名字會變嗎？3 個，Starting，不會算， 名稱不會變
 7. 🖥 寫出只顯示 `eth0` 位址的指令。
 8. 🖥 不加 `sudo`，把 `vm.swappiness` 改成 5。
    (a) 畫面說改成多少？exit code 是多少？
