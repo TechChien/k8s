@@ -318,8 +318,31 @@ quorum 是「至少要活著幾台」。etcd 故障時，你要先數的就是�
 **通過標準**：✅ 達到 **12 題**，而且 ★ 沒有 ❌。通過就進 Phase 1。
 
 1. `kubelet` 顯示 `status=1/FAILURE`，`containerd` 顯示 `status=203/EXEC`。
-   (a) 哪一個程式有真的跑起來？你怎麼知道？
-   (b) 🖥 寫出只看 `ssh` 這個 service 最近 20 行 log 的指令。
+   (a) 哪一個程式有真的跑起來？你怎麼知道？kubectl 有跑起來，containerd 沒有友
+   (b) 🖥 寫出只看 `ssh` 這個 service 最近 20 行 log 的指令。 journalctl -u ssh --no-pager | tail -n 20
+```
+Dec 30 20:47:21 lab sshd[31249]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:08 lab sshd[31352]: Accepted publickey for ubuntu from 10.97.0.1 port 55132 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:08 lab sshd[31352]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:09 lab sshd[31352]: pam_unix(sshd:session): session closed for user ubuntu
+Dec 30 20:49:31 lab sshd[31419]: Accepted publickey for ubuntu from 10.97.0.1 port 55167 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:31 lab sshd[31419]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:31 lab sshd[31419]: pam_unix(sshd:session): session closed for user ubuntu
+Dec 30 20:49:31 lab sshd[31470]: Accepted publickey for ubuntu from 10.97.0.1 port 55169 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:31 lab sshd[31470]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:31 lab sshd[31473]: Accepted publickey for ubuntu from 10.97.0.1 port 55174 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:31 lab sshd[31472]: Accepted publickey for ubuntu from 10.97.0.1 port 55172 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:31 lab sshd[31472]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:31 lab sshd[31473]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:31 lab sshd[31477]: Accepted publickey for ubuntu from 10.97.0.1 port 55175 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:31 lab sshd[31477]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:35 lab sshd[31919]: Accepted publickey for ubuntu from 10.97.0.1 port 55177 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 20:49:35 lab sshd[31919]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+Dec 30 20:49:35 lab sshd[31919]: pam_unix(sshd:session): session closed for user ubuntu
+Dec 30 22:02:32 lab sshd[32065]: Accepted publickey for ubuntu from 10.97.0.1 port 58790 ssh2: RSA SHA256:VBVR9c3LZu6dW9mlyNZFE7ebpX53vcfPCxMrDrQ0emo
+Dec 30 22:02:32 lab sshd[32065]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)
+```
+
 2. (a) 🖥 列出 `/usr` 下兩層內最大的 5 個目錄。
    (b) 同事把 40GB 的 `/var/log/app.log` 用 `rm` 刪了，`df` 沒有下降。原因是什麼？寫出找到兇手的指令。
    (c) 這個現象是「偶爾發生」還是「每次都會」？為什麼？
