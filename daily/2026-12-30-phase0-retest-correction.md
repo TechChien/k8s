@@ -352,12 +352,12 @@ Dec 30 22:02:32 lab sshd[32065]: pam_unix(sshd:session): session opened for user
 262M    /usr/lib/x86_64-linux-gnu
 ```
    (b) 同事把 40GB 的 `/var/log/app.log` 用 `rm` 刪了，`df` 沒有下降。原因是什麼？寫出找到兇手的指令。因為文件刪除，但是程序還占住。 sudo lsof +aL1 /var/log/app.log
-   (c) 這個現象是「偶爾發生」還是「每次都會」？為什麼？
+   (c) 這個現象是「偶爾發生」還是「每次都會」？為什麼？每次都會，我只清楚du 跟 df 統計對象不同，確切原因不清楚
 3. ★ 🖥 改正這支 script（有兩個錯），讓它在全部通過時 exit 0，否則 exit 1。`127.0.0.1` 和 `127.0.0.2` 都要測，再把其中一個換成 `192.0.2.1` 測一次。
    ```bash
    ok=0
-   for ip in 127.0.0.1 127.0.0.2
-   then
+   for ip in "127.0.0.1 127.0.0.2"
+   do
      ping -c1 -W1 "$ip" >/dev/null 2&>1 && ok=$((ok+1))
    done
    [ "$ok" -eq 2 ]
