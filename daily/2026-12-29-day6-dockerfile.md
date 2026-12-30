@@ -147,7 +147,7 @@ COPY *.go .
 RUN CGO_ENABLED=0 go build -o /app .
 
 FROM golang:1.27
-COPY --from=builder /app .
+COPY --from=builder /app /app/.
 ENTRYPOINT ["/app"]
 ```
 
