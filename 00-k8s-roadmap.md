@@ -6,7 +6,7 @@ Status: active
 
 > 每次學習後更新此區塊，作為進度的唯一權威來源（換 agent session 時，先讀這裡再繼續）。
 
-- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。Day 6 驗收題已訂正（11 小題 6✅ 3⚠️ 2❌），`hello:v1`（20.3MB）已確認在**外出那台 PC** 的 `lab`；原本那台要用時，從 Docker Hub 下載（是否已 push 待確認）或照 Day 6 教材重建。**進行中：Phase 0 複測（最後一關）**，寫複測卷 [[2026-12-29-phase0-retest]]（35 小題，通過標準 28 題且 ★ 題沒有 ❌），再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）
+- **目前所在**：Phase 0 Day 2 驗收題已訂正（3✅ 3⚠️ 1❌；教材的「你的預測」欄未填）。Day 3 已訂正（22 小題 11✅ 9⚠️ 2❌），`~/node-check.sh` 已修正並驗證（`exit=1`）。Day 4 已訂正（19 小題 13✅ 5⚠️ 1❌，預測 8/9）。Day 5 驗收題已訂正（15 小題 8✅ 4⚠️ 3❌，預測 5/6）。✅ Day 5 實作完成：`cluster/mk-nodes.sh` 建好 `cp1`（10.97.0.11）、`w1`（.21）、`w2`（.22），三台 `node-check.sh` 都是 `failed: 0`，`w1` 重開機後固定 IP 仍在。Day 6 驗收題已訂正（11 小題 6✅ 3⚠️ 2❌；「再試一次」3 題 0✅ 2⚠️ 1❌），`hello:v1`（20.3MB）已確認在**外出那台 PC** 的 `lab`；原本那台要用時，從 Docker Hub 下載（是否已 push 待確認）或照 Day 6 教材重建。**進行中：Phase 0 複測（最後一關）**，寫複測卷 [[2026-12-29-phase0-retest]]（35 小題，通過標準 28 題且 ★ 題沒有 ❌），再由 agent 訂正。實作用的 VM `lab` 已建好（HCS driver、Ubuntu 24.04、2C/2G/10G、cgroup v2）；這台 PC 的 `lab` 也已裝 Docker 29.1.3（2026-12-30，`docker.io` + `docker-buildx`）
 - **Phase 0 調整**：網路基礎比預期好，Phase 0 從 2 週縮短為約 6 天（Day 2 Container → Day 3 Linux+Bash → Day 4 NAT/DNS → Day 5 Multipass 環境 → Day 6 Dockerfile+複測），詳見 [[2026-12-21-day1-phase0-correction#結論：Phase 0 調整]]
 - **已完成 Phase**：（無）
 - **弱點清單**：
@@ -21,7 +21,7 @@ Status: active
   - **題目後半段漏答**：第一層答對，但「用什麼指令、哪個欄位、怎麼修」沒答完整（Day 2 Q2/Q3/Q5/Q6，排入 Day 6 複測；Day 3 的 Q1c/Q4/Q5c/Q6a/TODO 5、Day 4 的 Q3b/Q4a/Q5a/Q7c、Day 5 的 Q1a/Q2a/Q4a/Q5/Q7b 也一併複測）
   - **精確指令或名詞記不牢**（跟 SD 課程同一個弱點）：`journal` → `journalctl -u`、`resolve.conf` → `resolv.conf`、`nginx -d`、NAT 的 T 是 Translation
   - **用直覺推論卻寫得像確定的答案**：F2 把「3 台壞 1 台」線性外推成「4 台壞 2 台」。可以用公式算的題目，先寫公式再代數字
-  - **`exec` 放錯位置（Day 6 Q2b/Q3b）**：`exec` 是 shell 內建指令，要寫在 `start.sh` 的最後一行（`exec /app`），不能放進 `["..."]`；exec form 是 JSON，要用雙引號
+  - **`exec` 放錯位置（Day 6 Q2b/Q3b）**：`exec` 是 shell 內建指令，要寫在 `start.sh` 的最後一行（`exec /app`），不能放進 `["..."]`；exec form 是 JSON，要用雙引號。**再試一次 Q1 又出現**：JSON 寫錯就改成 shell form `CMD python app.py`，python 不是 PID 1（實測 stop 12.5 秒、137）；要修的是引號。script 只有最後一行 `exec`，前面加 `set -e`
   - **build 成功不代表能執行（Day 6 Q1b）**：build 不檢查 `ENTRYPOINT` 的檔案存不存在，要 `docker run` 一次
 - **已確認的好習慣**：不會就誠實寫「不知道」或標「我猜」；網路基礎紮實（CIDR、跨子網路要路由、L4/L7）。**已補上**：namespace / cgroup 的用途、OOM 是 kernel 殺的（Day 2 驗收）；`journalctl -u`、swap 持久化（Day 3 驗收）；SNAT/DNAT、Pod 被刪除是「取代」不是「重啟」、kube-proxy 的角色（Day 4 驗收）；Bash 迴圈與 script、設定持久化、cloud-init 基本用法（Day 5 驗收）；multi-stage 的 `COPY --from` 與目的、cache 順序、用 `OOMKilled` 分辨 137（Day 6 驗收）
 - **每日記錄**：[[2026-12-21-day1-phase0-selfcheck]]（題目）→ [[2026-12-21-day1-phase0-correction]]（訂正）；[[2026-12-23-day2-container-internals]]（教材+作答）→ [[2026-12-27-day2-correction]]（訂正）；[[2026-12-27-day3-linux-bash]]（教材+作答）→ [[2026-12-28-day3-correction]]（訂正）；[[2026-12-28-day4-nat-dns]]（教材+作答）→ [[2026-12-28-day4-correction]]（訂正）；[[2026-12-28-day5-multipass-cloud-init]]（教材+作答）→ [[2026-12-29-day5-correction]]（訂正）；[[2026-12-29-day6-dockerfile]]（教材+作答）→ [[2026-12-30-day6-correction]]（訂正）；[[2026-12-29-phase0-retest]]（複測卷）；環境：[[2026-12-21-multipass-storage-d-drive]]（Multipass 改存 D:）、[[2026-12-21-multipass-hcs-driver]]（driver 改為 HCS，網路與儲存已實測；VM 重開機會換 IP，固定 IP 的做法見 Day 5）

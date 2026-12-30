@@ -151,6 +151,101 @@ image: myapp@sha256:<digest>         # 最嚴格：tag 可以被覆蓋，digest 
 
 ---
 
+## 再試一次：訂正（2026-12-30）
+
+3 題：0✅ 2⚠️ 1❌。全部在本機 `lab` 實測 [9]。
+
+| 題 | 判定 | 差在哪裡 |
+|---|---|---|
+| 1. `CMD ['python','app.py']` | ⚠️ | 原因對；但改法是 shell form，python 不是 PID 1，收不到 SIGTERM |
+| 2. migration + `/server` | ❌ | 沒寫；看不懂題目用語 |
+| 3. `stat /server` | ⚠️ | 只寫一件事，也沒寫怎麼檢查 |
+
+**模式**：Q1 是同一個弱點換個樣子。上次是「`exec` 放錯地方」，這次是「JSON 寫錯 → 乾脆不用 JSON」。修法要保留 exec form，只把**引號**改對。
+
+### 再 Q1 ⚠️
+
+「不是合法 JSON」對。補上**會發生什麼**：Docker 把整行當 shell form [1]，`/bin/sh` 去找一個叫 `[python,app.py]` 的指令，啟動就失敗。
+
+改法比較 [9]：
+
+| 寫法 | 結果 |
+|---|---|
+| `CMD ['python','app.py']`（題目） | `/bin/sh: 1: [python,app.py]: not found`，exit **127** |
+| `CMD python app.py`（你的） | 能跑，但 process 是 `/bin/sh -c python app.py` → `python`（`pid=7`）。`docker stop` 等 **12.5 秒**，exit **137**，log 沒有 `bye` |
+| **`CMD ["python", "app.py"]`** | ✅ `pid=1`，**1.8 秒**，exit **0**，log 有 `bye` |
+
+- 你的寫法就是 Q3 的老問題：PID 1 是 shell，SIGTERM 到不了 python，等到逾時被 SIGKILL。
+- 這個 image 的 `/bin/sh` 是 `dash`，實測它**沒有**直接 exec python [9]，所以不能指望 shell 幫你。
+- 一句話：**JSON 寫錯就改成雙引號，不要改成 shell form。**
+
+### 再 Q2 ❌
+
+**migration 是什麼**：資料庫結構的變更，例如建表、加欄位。app 新版本要用新欄位，所以**啟動前要先跑完**。例如 Django 的 `python manage.py migrate` [10]。它是「跑完就結束」的程式，不是一直跑的 server。
+
+答案：
+
+```sh
+#!/bin/sh
+set -e            # migration 失敗就整支結束，不要啟動 server
+/migrate          # 一般子程序：要等它跑完
+exec /server      # 最後一行：取代 shell，/server 變成 PID 1
+```
+
+重點只有一個：**只有最後一行用 `exec`**。migration 不能 `exec`，因為 `exec` 會取代 shell [8]，後面的 `/server` 就永遠不會執行。
+
+實測（用 python 模擬 migrate 和 server）[9]：
+
+| script | 結果 |
+|---|---|
+| `set -e` + migrate + `exec server` | ✅ migrate `pid=7` 跑完，server `pid=1`，**1.6 秒**，exit **0** |
+| migrate + `server`（沒有 `exec`） | server `pid=8`，等 **11.9 秒**，exit **137** |
+| 有 `set -e`，migrate 失敗 | 印出 `migrate FAILED`，container 直接 exit **1**，server 沒有啟動 ✅ |
+| **沒有** `set -e`，migrate 失敗 | 印出 `migrate FAILED`，**server 照樣啟動** ⚠️ |
+
+最後一列很危險：資料庫沒更新，新版程式卻上線了。`set -e` 讓指令失敗時 shell 立刻結束 [11]。
+
+> [!note] 到 K8s 之後
+> migration 常改用 **init container**：它會在 app container 啟動前跑完 [12]。這樣 `entrypoint.sh` 只要 `exec /server`。
+
+### 再 Q3 ⚠️
+
+「檢查 `/server` 有沒有複製進去」是第一件事，但要說**怎麼查**。第二件事是 **`ENTRYPOINT` 寫的路徑對不對**。
+
+實測：把檔案複製到 `/app/server`，但 `ENTRYPOINT ["/server"]` [9]：
+
+```
+build rc=0
+exec: "/server": stat /server: no such file or directory      → rc=127
+```
+
+| 檢查 | 指令 | 實測看到 |
+|---|---|---|
+| 1. 檔案在 image 的**哪個路徑** | `docker create` 後 `docker export <id> \| tar -t \| grep server` [13] | `app/server`，不是 `/server` |
+| 2. image 要執行**哪個路徑** | `docker image inspect -f '{{json .Config.Entrypoint}}' <image>` [14] | `["/server"]` |
+
+兩個對不起來，就是答案。用 `docker export` 是因為 `scratch` 和 distroless 沒有 `ls`，不能 `docker run ... ls`。
+
+常見原因：
+- 少了 `COPY --from=builder`（Q1(b) 那題）
+- builder 裡的來源路徑錯了，例如 `go build -o /out/server`，卻寫 `COPY --from=builder /src/server`
+- 複製到別的目錄，或 `ENTRYPOINT` 用相對路徑卻和 `WORKDIR` 對不上
+
+> [!tip] 長得很像的另一種錯
+> 檔案**存在**，但它是動態連結的程式（需要 `/lib64/ld-linux-x86-64.so.2`），放進 `scratch` 就會出現：
+> ```
+> exec /server: no such file or directory      → rc=255
+> ```
+> 沒有 `stat`，而且是 container 啟動後才印出來 [9]。這時要改成靜態編譯，例如 Go 用 `CGO_ENABLED=0` [15]。
+
+### 這次要記住的三句話
+
+1. **exec form 寫錯就修引號**：`["python", "app.py"]`，不要改成 shell form。
+2. **script 只有最後一行 `exec`**，前面加 `set -e`。
+3. **`stat X: no such file` → 對兩個路徑**：檔案實際在哪（`docker export | tar -t`），`ENTRYPOINT` 寫哪（`docker image inspect`）。
+
+---
+
 ## References
 
 1. Docker — Dockerfile reference（"The exec form is parsed as a JSON array, which means that you must use double-quotes (") around words, not single-quotes (')."；"The shell form automatically uses a command shell, whereas the exec form does not."；`EXPOSE`），https://docs.docker.com/reference/dockerfile/
@@ -161,3 +256,10 @@ image: myapp@sha256:<digest>         # 最嚴格：tag 可以被覆蓋，digest 
 6. Kubernetes — Debug Running Pods > ephemeral debug container，https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/
 7. Kubernetes — Images（避免在正式環境使用 `:latest`、沒寫 tag 時的預設值、digest），https://kubernetes.io/docs/concepts/containers/images/
 8. exec — POSIX exec(1p)（"it shall replace the shell with command without creating a new process"），https://man7.org/linux/man-pages/man1/exec.1p.html ；是內建指令：本機 Bash 5.2 `type exec` 輸出 `exec is a shell builtin`
+9. 本機實測 2026-12-30，**這台 PC** 的 `lab`（Ubuntu 24.04；Docker 29.1.3 為 `docker.io` 套件，今天為了這次實測才裝；BuildKit 用 `docker-buildx` 0.30.1）。base image `python:3.12-slim`（`/bin/sh -> dash`）；`app.py` 印出自己的 PID、收到 SIGTERM 印 `bye`；每個 container 跑 3 秒後 `docker stop`（預設等 10 秒再 SIGKILL）。Q3 用 `FROM scratch`，把 Ubuntu 的 `/bin/ls`（動態連結）當作 `/server`。秒數每次會不同
+10. Django — Migrations（"Migrations are Django's way of propagating changes you make to your models (adding a field, deleting a model, etc.) into your database schema."），https://docs.djangoproject.com/en/stable/topics/migrations/
+11. POSIX — set(1p) `-e`：指令失敗時 shell 立刻結束，https://man7.org/linux/man-pages/man1/set.1p.html
+12. Kubernetes — Init Containers（init container 會在 app container 啟動前執行完畢），https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
+13. Docker — docker container export（把 container 的檔案系統輸出成 tar），https://docs.docker.com/reference/cli/docker/container/export/
+14. Docker — docker image inspect（`--format` 取出 `.Config.Entrypoint`），https://docs.docker.com/reference/cli/docker/image/inspect/
+15. Go — cgo（`CGO_ENABLED` 控制是否使用 cgo；關掉後不會連結 C 函式庫），https://pkg.go.dev/cmd/cgo ；Docker 的 Go 範例也用 `CGO_ENABLED=0 GOOS=linux go build`，https://docs.docker.com/guides/golang/build-images/
