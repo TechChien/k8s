@@ -256,7 +256,7 @@ echo "exit=$?"
 docker inspect -f 'OOMKilled={{.State.OOMKilled}} exit={{.State.ExitCode}}' oom h3
 sudo journalctl -k | grep -i 'Memory cgroup out of memory' | tail -1
 ```
-**預測**：`oom` 和 `h3` 的 exit code 會不會一樣？`OOMKilled` 會不會一樣？ ＿＿
+**預測**：`oom` 和 `h3` 的 exit code 會不會一樣？`OOMKilled` 會不會一樣？ 一樣(exit code:137), 不一樣，oom OOMKilled: true, h3 OOMKilled: false
 
 > [!success]- 實測結果
 > | | exit code | `OOMKilled` |
