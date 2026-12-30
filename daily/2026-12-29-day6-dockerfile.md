@@ -306,8 +306,8 @@ sed -i 's/"v2"/"v1"/' ~/hello/main.go
 ## 驗收題（不看上面；每一小題都要回答，寫指令的題目先執行過再交）
 
 1. 貼上你的 `Dockerfile`。
-   (a) 用 multi-stage 的**目的**是什麼？
-   (b) 刪掉 `COPY --from=builder` 那行，build 會成功嗎？執行時會怎樣？
+   (a) 用 multi-stage 的**目的**是什麼？把 build相關的留在build stage,可以縮小runtime image版本。
+   (b) 刪掉 `COPY --from=builder` 那行，build 會成功嗎？執行時會怎樣？ 不會，因為沒有編譯後的檔案
 
 2. 下面的 Node.js Dockerfile，每次改一行程式都要重裝套件。
    ```dockerfile
