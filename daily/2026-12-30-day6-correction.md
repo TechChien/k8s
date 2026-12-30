@@ -145,9 +145,9 @@ image: myapp@sha256:<digest>         # 最嚴格：tag 可以被覆蓋，digest 
 
 ## 再試一次（不看上面）
 
-1. `CMD ['python','app.py']` 會發生什麼？怎麼改？
+1. `CMD ['python','app.py']` 會發生什麼？怎麼改？不是正確的JSON syntax, CMD python app.py
 2. `entrypoint.sh` 的內容是「先跑 migration，再執行 `/server`」。寫出整支 script，讓 `/server` 收得到 SIGTERM。
-3. `docker build` 成功，但 `docker run` 出現 `stat /server: no such file or directory`。寫出你會先檢查的兩件事。
+3. `docker build` 成功，但 `docker run` 出現 `stat /server: no such file or directory`。寫出你會先檢查的兩件事。 檢查 /server 有沒有複製進去。
 
 ---
 
