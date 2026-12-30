@@ -6,6 +6,7 @@
 **範圍**：Day 1～5 所有 ⚠️ / ❌ 的觀念，全部換成新情境。
 
 **規則**：
+
 1. **不看筆記**。目標 60 分鐘，超過也沒關係，記下實際時間。
 2. 每一小題都要回答。不會就寫「不知道」，猜的就標「猜」。
 3. 交卷前，數一次有沒有漏掉小題（共 **35** 小題）。
@@ -18,15 +19,16 @@
 ## A. Linux 與 Bash
 
 1. `systemctl status containerd` 顯示 `Active: failed`、`status=1/FAILURE`。
-   (a) `1/FAILURE` 告訴你什麼？
-   (b) 寫出看原因的指令。
+   (a) `1/FAILURE` 告訴你什麼？程序啟動失敗
+   (b) 寫出看原因的指令。journalctl -k
 
 2. 你在一台新 node 安裝了 containerd，它現在是停止的，也沒有設定開機啟動。寫**一行**指令同時解決這兩件事。
+   systemctl enable --now containerd
 
 3. `/var` 使用率 95%。
-   (a) 寫出找最大目錄的指令。
-   (b) `du` 加總只有 30%。原因是什麼？寫出確認的指令。
-   (c) 某個程序正在寫入一個很大的 log。為什麼不該直接 `rm`？應該怎麼做？
+   (a) 寫出找最大目錄的指令。 du -sh --max-depth=2 /var
+   (b) `du` 加總只有 30%。原因是什麼？寫出確認的指令。可能是程序未結束，lsof +aL1 file
+   (c) 某個程序正在寫入一個很大的 log。為什麼不該直接 `rm`？應該怎麼做？ 直接rm可能造成競態，導致資源無法釋放(猜)；cat /dev/null > log
 
 4. ★ 這支 script 放在 `kubeadm join` 前面做檢查：
    ```bash
@@ -37,19 +39,27 @@
    if [ "$ok" -eq 2 ]; then echo "all reachable"; fi
    ```
    (a) 找出語法錯誤並改正。
-   (b) 語法修好後，`w1` 連不到時，exit code 是多少？會造成什麼問題？
-   (c) 寫出修正。
+   將 ping 那行改成 if ping -c1 -W1 $h >/dev/null 2&>1; then
+                           ok=$((ok+1))
+   fi
+   (b) 語法修好後，`w1` 連不到時，exit code 是多少？會造成什麼問題？ exit code 0, 以為沒錯誤都連得上。
+   (c) 寫出修正。將最後一行改成 `[ "$ok" -eq 2 ]`
 
 ## B. 網路
 
-5. (a) 封包從 Pod 連到外網，經過 node 時改寫哪個位址？叫什麼 NAT？
-   (b) 封包從 Pod 連到 ClusterIP，改寫哪個位址？叫什麼 NAT？
+5. (a) 封包從 Pod 連到外網，經過 node 時改寫哪個位址？叫什麼 NAT？ Source ip, SNAT
+   (b) 封包從 Pod 連到 ClusterIP，改寫哪個位址？叫什麼 NAT？ Destination ip, DNAT
 
 6. ★ Service 有 **4 個**後端，用 `statistic --probability` 平均分配。四條規則各寫多少？寫出算式。
+   b1 -> 1/4
+   b2 -> 3/4 _ 1/3
+   b3 -> 2/4 _ 1/2
+   b4 -> 不用寫，沒分配到上面都會算在這
+   結論是： 1/4 , 1/3 , 1/2, 不寫
 
 7. kube-proxy 使用 iptables 模式。你在 Pod 裡執行 `ping <ClusterIP>`，不通。
-   (a) 這能證明 Service 壞了嗎？為什麼？
-   (b) 寫出正確的測試指令。
+   (a) 這能證明 Service 壞了嗎？為什麼？ 不能，因為 Service是 <ip><port> ， ping 是 ICMP
+   (b) 寫出正確的測試指令。 ss ip:port
 
 8. 在 Pod 裡，`dig +short db` 沒有結果，但應用程式連 `db` 正常。
    (a) `dig` 實際查詢的名稱是什麼？
