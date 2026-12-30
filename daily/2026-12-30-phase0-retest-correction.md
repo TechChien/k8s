@@ -41,7 +41,7 @@
 
 1. **很多舊弱點補起來了**：機率算式（Q6）、ping ClusterIP 的理由（Q7）、`if` 沒有 `else` 回傳 0（Q4b、c）、`cpu.stat` 才是證據（Q12）、重開機後 IP 換了（Q14a）、hosts 模板的原因（Q15b）。這些以前都是 ⚠️ 或 ❌。35 題也全部有作答。
 2. **沒有一題標「已執行」**。Q1(b)、Q3(a)、Q4(a)、Q14(b) 執行一次就會發現錯。Q4 連執行都不用，`bash -n check.sh` 就會報錯。Day 3、5、6 都是同一個問題，**這是現在最該改的習慣**。
-3. **同一題第二次答錯**：`1/FAILURE`（Day 3）、已刪除的檔案（Day 3）、`for` 的 `do`（Day 3）、container 自己結束（Day 3）、137 的兩種原因（Day 2）、冪等的理由（Day 5）。
+3. **同一個觀念再次出錯**：`1/FAILURE`、已刪除的檔案、`for` 的 `do`、container 重啟和 Pod 移除的分別（Day 3）；137 的兩種原因（Day 2）；`sysctl -w` 要重新讀值、`dig` 不套用 `search`（Day 4）；冪等的理由（Day 5）。
 
 ---
 
@@ -220,7 +220,7 @@ Pod **不會停止**。`restartPolicy` 預設是 `Always` [12]，kubelet 會在*
 | 誰不見了 | 誰處理 | 結果 |
 |---|---|---|
 | 單獨的 Pod | 沒有人 | 消失 |
-| Deployment 的 Pod | ReplicaSet | **新的 Pod**，名字不同 |
+| Deployment 的 Pod | ReplicaSet [15] | **新的 Pod**，名字不同 |
 | Pod 裡的 container | kubelet | **同一個 Pod**，重啟 container |
 
 Phase 1 之後你會一直看到 `CrashLoopBackOff`，所以這題是 ★。
@@ -238,18 +238,18 @@ Phase 1 之後你會一直看到 `CrashLoopBackOff`，所以這題是 ★。
 **(b) ⚠️**
 > 你的答案：ip dev eth0(完整指令沒有記)
 
-實測 `Object "dev" is unknown` [3]。少了 `addr show`：
+實測 `Object "dev" is unknown` [3]。少了 `addr show` [16]：
 ```bash
 ip -br addr show dev eth0      # 在 cp1：現在的 IP
 ```
 只看現在的 IP 還不夠，要和 worker 設定裡的 IP **比對**，兩個不同才是證據：
 ```bash
-sudo grep server: /etc/kubernetes/kubelet.conf     # 在 worker：它要連哪個 IP（叢集還沒建，未實測）
+sudo grep server: /etc/kubernetes/kubelet.conf     # 在 worker：它要連哪個 IP [17]（叢集還沒建，未實測）
 ```
 
 ### Q15 全對
 
-(b) 設定的名稱是 `manage_etc_hosts`。
+(b) 設定的名稱是 `manage_etc_hosts` [18]。
 
 ### Q16 `sysctl -w` 印出 1，但 Pod 還是不通
 
@@ -258,7 +258,7 @@ sudo grep server: /etc/kubernetes/kubelet.conf     # 在 worker：它要連哪�
 
 **(a)** 最可能是**沒有加 `sudo`，其實沒改成功**。題目的指令前面就沒有 `sudo`。`sysctl` 會先印一行 `permission denied`，但接著照樣印出你要的值，還回傳 0。
 
-Day 4 測過「想改成 1，實際還是 0」。這次 `lab` 目前是 1，所以反過來測，想改成 0 [3]：
+Day 4（[[2026-12-28-day4-correction]]）測過「想改成 1，實際還是 0」。這次 `lab` 目前是 1，所以反過來測，想改成 0 [3]：
 ```
 $ sysctl -w net.ipv4.ip_forward=0
 sysctl: permission denied on key "net.ipv4.ip_forward", ignoring
@@ -293,7 +293,7 @@ quorum 是「至少要活著幾台」。etcd 故障時，你要先數的就是�
 **⚠️**
 > 你的答案：避免重複啟動同一個ip設定的VM，冪等部署，避免重複部署。
 
-名詞「冪等」對 ✅。理由和 Day 5 Q7(b) 一樣還是偏了：Multipass 本來就不允許同名的 VM，不會真的重複建立。
+名詞「冪等」對 ✅。理由和 Day 5 Q7(b) 一樣還是偏了：Multipass 本來就不允許同名的 VM（Day 5 實測，[[2026-12-29-day5-correction]]），不會真的重複建立。
 
 真正的好處是**失敗後可以直接重跑**。第 2 台失敗，修好後再執行一次：
 - 有跳過：第 1 台 `skip`，從第 2 台繼續。
@@ -362,3 +362,7 @@ quorum 是「至少要活著幾台」。etcd 故障時，你要先數的就是�
 12. Kubernetes — Pod Lifecycle（"The default value is Always."；"the kubelet restarts them with an exponential backoff delay (10s, 20s, 40s, …), that is capped at 300 seconds (5 minutes)"），https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/
 13. Kubernetes — Creating a cluster with kubeadm > Network setup（"Changing these IP addresses would require signing new certificates and restarting the affected components"），https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/
 14. etcd v3.5 FAQ（"For a cluster with n members, quorum is (n/2)+1."），https://etcd.io/docs/v3.5/faq/
+15. Kubernetes — ReplicaSet（"maintain a stable set of replica Pods running at any given time"），https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+16. ip-address(8) — `ip address show dev IFNAME`，https://man7.org/linux/man-pages/man8/ip-address.8.html
+17. Kubernetes — Configuring each kubelet in your cluster using kubeadm（"The KubeConfig file with the unique kubelet identity is /etc/kubernetes/kubelet.conf."），https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/kubelet-integration/
+18. cloud-init — Module reference（`manage_etc_hosts`），https://docs.cloud-init.io/en/latest/reference/modules.html
